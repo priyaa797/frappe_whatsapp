@@ -262,13 +262,14 @@ class WhatsAppMessage(Document):
                     })
 
                 elif template.header_type == 'DOCUMENT':
+                    file_name = self.attach.split('/')[-1] if self.attach else "document.pdf"
                     data['template']['components'].append({
                         "type": "header",
                         "parameters": [{
                             "type": "document",
                             "document": {
                                 "link": url,
-                                "filename": "document.pdf"  # should be configurable
+                                "filename": file_name
                             }
                         }]
                     })
