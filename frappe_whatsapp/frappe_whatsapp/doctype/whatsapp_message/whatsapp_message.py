@@ -214,22 +214,26 @@ class WhatsAppMessage(Document):
             field_names = template.field_names.split(",") if template.field_names else template.sample_values.split(",")
 
             if self.body_param is not None:
-                params = list(json.loads(self.body_param).values())
-                for param in params:
-                    parameters.append({"type": "text", "text": param})
+                params_dict = json.loads(self.body_param)
+                for field_name in field_names:
+                    fname = field_name.strip()
+                    param = params_dict.get(fname, "")
+                    parameters.append({"type": "text", "parameter_name": fname, "text": param})
                     template_parameters.append(param)
             elif self.flags.custom_ref_doc:
                 custom_values = self.flags.custom_ref_doc
                 for field_name in field_names:
-                    value = custom_values.get(field_name.strip())
-                    parameters.append({"type": "text", "text": value})
+                    fname = field_name.strip()
+                    value = custom_values.get(fname)
+                    parameters.append({"type": "text", "parameter_name": fname, "text": value})
                     template_parameters.append(value)                    
 
             else:
                 ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
                 for field_name in field_names:
-                    value = ref_doc.get_formatted(field_name.strip())
-                    parameters.append({"type": "text", "text": value})
+                    fname = field_name.strip()
+                    value = ref_doc.get_formatted(fname)
+                    parameters.append({"type": "text", "parameter_name": fname, "text": value})
                     template_parameters.append(value)
 
             self.template_parameters = json.dumps(template_parameters)
