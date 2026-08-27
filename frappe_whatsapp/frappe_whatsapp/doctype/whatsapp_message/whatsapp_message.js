@@ -19,6 +19,26 @@ frappe.ui.form.on('WhatsApp Message', {
 
 		// add custom button to send read receipt
 		add_mark_as_read(frm);
+
+		if (frm.doc.message_id) {
+			frm.add_custom_button(__('Meta Status'), function () {
+				frappe.call({
+					method: "frappe_whatsapp.frappe_whatsapp.doctype.whatsapp_message.whatsapp_message.check_meta_status",
+					args: {
+						message_id: frm.doc.message_id
+					},
+					callback: function (r) {
+						if (r.message) {
+							frappe.msgprint({
+								title: __('Meta Status'),
+								message: '<pre>' + r.message + '</pre>',
+								wide: true
+							});
+						}
+					}
+				});
+			});
+		}
 	}
 });
 
@@ -26,7 +46,7 @@ frappe.ui.form.on('WhatsApp Message', {
 function add_mark_as_read(frm){
 	if(frm.doc.type === "Outgoing" || frm.doc.status == "marked as read" || !frm.doc.message_id)
 		return
-	
+
 	frappe.db.get_value('WhatsApp Account', frm.doc.whatsapp_account, 'allow_auto_read_receipt').then(value => {
 		if (value) return; // return if auto read receipt is enabled
 

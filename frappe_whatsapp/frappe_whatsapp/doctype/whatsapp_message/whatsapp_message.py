@@ -441,3 +441,25 @@ def send_template(to, reference_doctype, reference_name, template):
         doc.save()
     except Exception as e:
         raise e
+
+@frappe.whitelist()
+def check_meta_status(message_id):
+    import frappe
+    import json
+    
+    if not message_id:
+        return "No message ID provided"
+        
+    logs = frappe.get_all("WhatsApp Notification Log", filters={"template": "Webhook"}, fields=["meta_data"], order_by="creation desc", limit=50)
+    
+    for log in logs:
+        try:
+            data = json.loads(log.meta_data)
+            statuses = data.get("entry", [{}])[0].get("changes", [{}])[0].get("value", {}).get("statuses", [])
+            for status in statuses:
+                if status.get("id") == message_id:
+                    return json.dumps(status, indent=2)
+        except Exception:
+            pass
+            
+    return "Could not find the webhook log for this message ID. It might have been deleted or the webhook failed to reach the server."
