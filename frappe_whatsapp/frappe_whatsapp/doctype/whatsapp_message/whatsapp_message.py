@@ -364,7 +364,7 @@ class WhatsAppMessage(Document):
 
         except Exception as e:
             res = frappe.flags.integration_request.json().get("error", {})
-            error_message = res.get("Error", res.get("message"))
+            error_message = res.get("error_user_msg", res.get("message"))
             frappe.get_doc(
                 {
                     "doctype": "WhatsApp Notification Log",
