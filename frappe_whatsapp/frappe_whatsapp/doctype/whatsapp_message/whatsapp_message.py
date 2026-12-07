@@ -328,19 +328,36 @@ class WhatsAppMessage(Document):
                         "parameters": [{"type": "payload", "payload": btn.button_label}]
                     })
                 elif btn.button_type == "Visit Website" and btn.url_type == "Dynamic":
-                    ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-                    url = ref_doc.get_formatted(btn.website_url)
                     button_parameters.append({
                         "type": "button",
                         "sub_type": "url",
                         "index": current_idx,
-                        "parameters": [{"type": "text", "text": url}]
+                        "parameters": [{"type": "text", "text": self.get_url_button_value(btn)}]
                     })
 
             if button_parameters:
                 data['template']['components'].extend(button_parameters)
 
         self.notify(data)
+
+    def get_url_button_value(self, btn):
+        """Return the value of {{1}} in a dynamic URL button.
+
+        Meta needs only the part of the URL that replaces {{1}}. Fetch stores the whole URL
+        (https://example.com/leads/{{1}}) in website_url, which is not a field of the
+        reference document, so get_formatted returned an empty value and Meta answered
+        "(#100) Invalid parameter". If website_url is a fieldname, use that field. Otherwise use
+        the name of the reference document.
+        """
+        if not (self.reference_doctype and self.reference_name):
+            frappe.throw(
+                _("The template {0} has a dynamic URL button. Set the reference document.").format(self.template)
+            )
+        ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+        fieldname = (btn.website_url or "").strip()
+        if fieldname and ref_doc.meta.has_field(fieldname):
+            return ref_doc.get_formatted(fieldname)
+        return ref_doc.name
 
     def notify(self, data):
         """Notify."""
