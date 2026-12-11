@@ -461,9 +461,8 @@ def send_template(to, reference_doctype, reference_name, template):
 
 @frappe.whitelist()
 def check_meta_status(message_id):
-    import frappe
-    import json
-    
+    """The delivery status Meta reported for message_id, from the latest webhook logs."""
+    frappe.has_permission("WhatsApp Message", "read", throw=True)
     if not message_id:
         return "No message ID provided"
         
